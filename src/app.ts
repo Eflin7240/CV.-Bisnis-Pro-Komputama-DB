@@ -23,6 +23,12 @@ const allowedOrigins = [
   'http://127.0.0.1:5173',
   'http://localhost:3000',
   'http://127.0.0.1:3000',
+  // Aplikasi Tauri (admin/kasir): port 1420 dipakai saat mode development,
+  // sedangkan 'tauri://localhost' / 'https://tauri.localhost' dipakai versi .exe yang sudah jadi
+  'http://localhost:1420',
+  'http://127.0.0.1:1420',
+  'tauri://localhost',
+  'https://tauri.localhost',
 ].filter((origin): origin is string => Boolean(origin))
 
 app.use(cors({
