@@ -29,6 +29,7 @@ const allowedOrigins = [
   'http://127.0.0.1:1420',
   'tauri://localhost',
   'https://tauri.localhost',
+  'http://tauri.localhost' ,
 ].filter((origin): origin is string => Boolean(origin))
 
 app.use(cors({
