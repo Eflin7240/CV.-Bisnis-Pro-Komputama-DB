@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const consignmentController_1 = require("../controllers/consignmentController");
+const authMiddleware_1 = require("../middleware/authMiddleware");
+const router = (0, express_1.Router)();
+router.get('/', authMiddleware_1.verifyToken, consignmentController_1.getConsignmentNotes);
+router.post('/', authMiddleware_1.verifyToken, consignmentController_1.createConsignmentNote);
+router.put('/:id/taken', authMiddleware_1.verifyToken, consignmentController_1.markAsTaken);
+router.delete('/:id', authMiddleware_1.verifyToken, consignmentController_1.deleteConsignmentNote);
+exports.default = router;
