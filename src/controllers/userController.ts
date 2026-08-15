@@ -48,6 +48,49 @@ export async function createUser(req: AuthRequest, res: Response) {
   }
 }
 
+// PUT edit data user: nama, email, dan opsional password baru (khusus admin)
+export async function updateUser(req: AuthRequest, res: Response) {
+  try {
+    const { id } = req.params
+    const { name, email, password } = req.body
+
+    if (!name || !email) {
+      return res.status(400).json({ message: 'Nama dan email wajib diisi' })
+    }
+
+    const [users]: any = await pool.query('SELECT id FROM users WHERE id = ?', [id])
+    if (users.length === 0) {
+      return res.status(404).json({ message: 'User tidak ditemukan' })
+    }
+
+    const [existingEmail]: any = await pool.query(
+      'SELECT id FROM users WHERE email = ? AND id != ?',
+      [email, id]
+    )
+    if (existingEmail.length > 0) {
+      return res.status(400).json({ message: 'Email sudah dipakai user lain' })
+    }
+
+    if (password) {
+      if (password.length < 6) {
+        return res.status(400).json({ message: 'Password baru minimal 6 karakter' })
+      }
+      const hashedPassword = await bcrypt.hash(password, 10)
+      await pool.query(
+        'UPDATE users SET name = ?, email = ?, password = ? WHERE id = ?',
+        [name, email, hashedPassword, id]
+      )
+    } else {
+      await pool.query('UPDATE users SET name = ?, email = ? WHERE id = ?', [name, email, id])
+    }
+
+    res.json({ message: 'Akun berhasil diperbarui' })
+  } catch (error) {
+    console.error('Update user error:', error)
+    res.status(500).json({ message: 'Gagal memperbarui akun' })
+  }
+}
+
 // PUT nonaktifkan / aktifkan user (khusus admin)
 export async function toggleUserActive(req: AuthRequest, res: Response) {
   try {
